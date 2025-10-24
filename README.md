@@ -1,5 +1,5 @@
-nr-bot-stock
-============
+nr-stock
+========
 
 ### About
 

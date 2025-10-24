@@ -1,1 +1,5 @@
-{}
+{
+    "1a6b103416b7380b": {
+        "token": "${TELEGRAM_TOKEN}"
+    }
+}

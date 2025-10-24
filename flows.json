@@ -1,1 +1,639 @@
-[]
+[
+    {
+        "id": "b49b1ea6e57133e1",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "1a6b103416b7380b",
+        "type": "telegram bot",
+        "botname": "chatBotStock",
+        "usernames": "",
+        "chatids": "",
+        "baseapiurl": "",
+        "testenvironment": false,
+        "updatemode": "polling",
+        "pollinterval": 300,
+        "usesocks": false,
+        "sockshost": "",
+        "socksprotocol": "socks5",
+        "socksport": 6667,
+        "socksusername": "anonymous",
+        "sockspassword": "",
+        "bothost": "",
+        "botpath": "",
+        "localbothost": "0.0.0.0",
+        "localbotport": 8443,
+        "publicbotport": 8443,
+        "privatekey": "",
+        "certificate": "",
+        "useselfsignedcertificate": false,
+        "sslterminated": false,
+        "verboselogging": false
+    },
+    {
+        "id": "4f9e163b0d9119e9",
+        "type": "file in",
+        "z": "b49b1ea6e57133e1",
+        "name": "leer csv",
+        "filename": ".node-red\\projects\\nr-stock\\stock.csv",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 280,
+        "y": 140,
+        "wires": [
+            [
+                "89601ba8d3f9db23"
+            ]
+        ]
+    },
+    {
+        "id": "a8670aeb162adb0e",
+        "type": "inject",
+        "z": "b49b1ea6e57133e1",
+        "name": "iniciar",
+        "props": [
+            {
+                "p": "inicio",
+                "v": "",
+                "vt": "date"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 110,
+        "y": 140,
+        "wires": [
+            [
+                "4f9e163b0d9119e9"
+            ]
+        ]
+    },
+    {
+        "id": "89601ba8d3f9db23",
+        "type": "csv",
+        "z": "b49b1ea6e57133e1",
+        "name": "",
+        "spec": "rfc",
+        "sep": ",",
+        "hdrin": true,
+        "hdrout": "none",
+        "multi": "mult",
+        "ret": "\\r\\n",
+        "temp": "producto,cantidad,estante",
+        "skip": "0",
+        "strings": true,
+        "include_empty_strings": "",
+        "include_null_values": "",
+        "x": 450,
+        "y": 140,
+        "wires": [
+            [
+                "b741e211b007dfc5"
+            ]
+        ]
+    },
+    {
+        "id": "b741e211b007dfc5",
+        "type": "change",
+        "z": "b49b1ea6e57133e1",
+        "name": "config flow stock",
+        "rules": [
+            {
+                "t": "set",
+                "p": "stock",
+                "pt": "flow",
+                "to": "payload",
+                "tot": "msg"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 670,
+        "y": 140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "78ec571b15d19f86",
+        "type": "telegram command",
+        "z": "b49b1ea6e57133e1",
+        "name": "/start",
+        "command": "/start",
+        "description": "",
+        "registercommand": false,
+        "language": "",
+        "scope": "default",
+        "bot": "1a6b103416b7380b",
+        "strict": false,
+        "hasresponse": true,
+        "useregex": false,
+        "removeregexcommand": false,
+        "outputs": 2,
+        "x": 90,
+        "y": 240,
+        "wires": [
+            [
+                "b6e13284c141f111"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "b6e13284c141f111",
+        "type": "function",
+        "z": "b49b1ea6e57133e1",
+        "name": "suscribir",
+        "func": "// Recuperamos la lista de chats suscritos desde la memoria de flujo.\n// Si todavía no existe, inicializamos un array vacío [].\nlet subs = flow.get('suscritos') || [];\n\n// Verificamos si el chat actual ya está en la lista de suscritos.\n// msg.payload.chatId es el identificador único del chat de Telegram.\nif (!subs.includes(msg.payload.chatId)) {\n\n    // Si no estaba, lo agregamos al array.\n    subs.push(msg.payload.chatId);\n\n    // Guardamos de nuevo la lista actualizada en la memoria de flujo.\n    flow.set('suscritos', subs);\n}\n\n// Devolvemos el mensaje para que pueda seguir fluyendo\n// hacia el siguiente nodo en Node-RED.\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 240,
+        "y": 240,
+        "wires": [
+            [
+                "568b1fe8750878ac"
+            ]
+        ]
+    },
+    {
+        "id": "568b1fe8750878ac",
+        "type": "function",
+        "z": "b49b1ea6e57133e1",
+        "name": "function 1",
+        "func": "msg.payload={\n    chatId: msg.payload.chatId,\n    content: \"Bienvenido al bot de control de Stock. ¿que información necesitas? Presiona menú para ver las opciones\",\n    type: \"message\"\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 240,
+        "wires": [
+            [
+                "83650d03e3a56279"
+            ]
+        ]
+    },
+    {
+        "id": "83650d03e3a56279",
+        "type": "telegram sender",
+        "z": "b49b1ea6e57133e1",
+        "name": "sender",
+        "bot": "1a6b103416b7380b",
+        "haserroroutput": false,
+        "outputs": 1,
+        "x": 1200,
+        "y": 340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f4efeb956f61245d",
+        "type": "telegram command",
+        "z": "b49b1ea6e57133e1",
+        "name": "/stock",
+        "command": "/stock",
+        "description": "Muestra todo el stock",
+        "registercommand": true,
+        "language": "es",
+        "scope": "all_private_chats",
+        "bot": "1a6b103416b7380b",
+        "strict": false,
+        "hasresponse": true,
+        "useregex": false,
+        "removeregexcommand": false,
+        "outputs": 2,
+        "x": 90,
+        "y": 360,
+        "wires": [
+            [
+                "a379e857fc698a2b"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "a379e857fc698a2b",
+        "type": "change",
+        "z": "b49b1ea6e57133e1",
+        "name": "obtener stock",
+        "rules": [
+            {
+                "t": "set",
+                "p": "chatId",
+                "pt": "msg",
+                "to": "payload.chatId",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "stock",
+                "tot": "flow"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 260,
+        "y": 340,
+        "wires": [
+            [
+                "f843987fab9ed09c"
+            ]
+        ]
+    },
+    {
+        "id": "f843987fab9ed09c",
+        "type": "split",
+        "z": "b49b1ea6e57133e1",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 430,
+        "y": 340,
+        "wires": [
+            [
+                "cbd063b6f78be068"
+            ]
+        ]
+    },
+    {
+        "id": "469c0c0e31e03629",
+        "type": "join",
+        "z": "b49b1ea6e57133e1",
+        "name": "",
+        "mode": "custom",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "0.5",
+        "count": "",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 490,
+        "y": 460,
+        "wires": [
+            [
+                "e5b5c628f42f9cc3"
+            ]
+        ]
+    },
+    {
+        "id": "cbd063b6f78be068",
+        "type": "change",
+        "z": "b49b1ea6e57133e1",
+        "name": "formato item",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.producto & \": \" & payload.cantidad & \" (\" & payload.estante & \")\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 630,
+        "y": 340,
+        "wires": [
+            [
+                "469c0c0e31e03629"
+            ]
+        ]
+    },
+    {
+        "id": "e5b5c628f42f9cc3",
+        "type": "function",
+        "z": "b49b1ea6e57133e1",
+        "name": "formato msg",
+        "func": "msg.payload={\n   chatId: msg.chatId,\n   content: \"Todo el stock:\\n\\n\" + msg.payload,\n   type: \"message\" \n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 710,
+        "y": 460,
+        "wires": [
+            [
+                "83650d03e3a56279"
+            ]
+        ]
+    },
+    {
+        "id": "bb943f791899ae47",
+        "type": "telegram command",
+        "z": "b49b1ea6e57133e1",
+        "name": "/bajo",
+        "command": "/bajo",
+        "description": "Muestra stock menor que 5",
+        "registercommand": true,
+        "language": "es",
+        "scope": "all_private_chats",
+        "bot": "1a6b103416b7380b",
+        "strict": false,
+        "hasresponse": true,
+        "useregex": false,
+        "removeregexcommand": false,
+        "outputs": 2,
+        "x": 90,
+        "y": 580,
+        "wires": [
+            [
+                "c4c23fb25bc27d60"
+            ],
+            []
+        ]
+    },
+    {
+        "id": "c4c23fb25bc27d60",
+        "type": "change",
+        "z": "b49b1ea6e57133e1",
+        "name": "obtener stock bajo",
+        "rules": [
+            {
+                "t": "set",
+                "p": "chatId",
+                "pt": "msg",
+                "to": "payload.chatId",
+                "tot": "msg"
+            },
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "$flowContext(\"stock\")[cantidad < 5]",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 270,
+        "y": 560,
+        "wires": [
+            [
+                "90b7764bb9718977"
+            ]
+        ]
+    },
+    {
+        "id": "90b7764bb9718977",
+        "type": "split",
+        "z": "b49b1ea6e57133e1",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "payload",
+        "x": 450,
+        "y": 560,
+        "wires": [
+            [
+                "bf87844edb59778c"
+            ]
+        ]
+    },
+    {
+        "id": "2966e7abf312a394",
+        "type": "join",
+        "z": "b49b1ea6e57133e1",
+        "name": "",
+        "mode": "custom",
+        "build": "string",
+        "property": "payload",
+        "propertyType": "msg",
+        "key": "topic",
+        "joiner": "\\n",
+        "joinerType": "str",
+        "useparts": false,
+        "accumulate": false,
+        "timeout": "0.5",
+        "count": "",
+        "reduceRight": false,
+        "reduceExp": "",
+        "reduceInit": "",
+        "reduceInitType": "",
+        "reduceFixup": "",
+        "x": 510,
+        "y": 680,
+        "wires": [
+            [
+                "bbe19fb4f1454ec6"
+            ]
+        ]
+    },
+    {
+        "id": "bf87844edb59778c",
+        "type": "change",
+        "z": "b49b1ea6e57133e1",
+        "name": "formato item",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.producto & \": \" & payload.cantidad & \" (\" & payload.estante & \")\"",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 630,
+        "y": 560,
+        "wires": [
+            [
+                "2966e7abf312a394"
+            ]
+        ]
+    },
+    {
+        "id": "bbe19fb4f1454ec6",
+        "type": "function",
+        "z": "b49b1ea6e57133e1",
+        "name": "formato msg",
+        "func": "msg.payload={\n   chatId: msg.chatId,\n   content: \"Stock menor a 5:\\n\\n\" + msg.payload,\n   type: \"message\" \n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 730,
+        "y": 680,
+        "wires": [
+            [
+                "83650d03e3a56279"
+            ]
+        ]
+    },
+    {
+        "id": "43f90d29fbf207f7",
+        "type": "watch",
+        "z": "b49b1ea6e57133e1",
+        "name": "cambio csv",
+        "files": ".node-red\\projects\\nr-stock\\stock.csv",
+        "recursive": "",
+        "x": 100,
+        "y": 760,
+        "wires": [
+            [
+                "c8703c86c5a2cee2"
+            ]
+        ]
+    },
+    {
+        "id": "c8703c86c5a2cee2",
+        "type": "file in",
+        "z": "b49b1ea6e57133e1",
+        "name": "leer csv",
+        "filename": ".node-red\\projects\\nr-stock\\stock.csv",
+        "filenameType": "str",
+        "format": "utf8",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 280,
+        "y": 760,
+        "wires": [
+            [
+                "b68822240dc93514"
+            ]
+        ]
+    },
+    {
+        "id": "b68822240dc93514",
+        "type": "csv",
+        "z": "b49b1ea6e57133e1",
+        "name": "",
+        "spec": "rfc",
+        "sep": ",",
+        "hdrin": true,
+        "hdrout": "none",
+        "multi": "mult",
+        "ret": "\\r\\n",
+        "temp": "producto,cantidad,estante",
+        "skip": "0",
+        "strings": true,
+        "include_empty_strings": "",
+        "include_null_values": "",
+        "x": 450,
+        "y": 760,
+        "wires": [
+            [
+                "0d625e5d0a05691a"
+            ]
+        ]
+    },
+    {
+        "id": "0d625e5d0a05691a",
+        "type": "function",
+        "z": "b49b1ea6e57133e1",
+        "name": "detectar bajo",
+        "func": "const newStock = msg.payload || [];\nconst oldStock = flow.get('stock') || [];\nconst alerts = [];\n\n// Comparar productos\nnewStock.forEach(item => {\n    const old = oldStock.find(o => o.producto === item.producto);\n    const oldQ = old ? parseInt(old.cantidad) || 0 : 0;\n    const newQ = parseInt(item.cantidad) || 0;\n\n    // Alerta si baja a menos de 5\n    if (oldQ >= 5 && newQ < 5) {\n        alerts.push(`${item.producto}: ${newQ} restantes (${item.estante})`);\n    }\n});\n\n// Guardar SIEMPRE el stock actualizado\nflow.set('stock', newStock);\n\n// Si no hay alertas, no enviar mensaje de alerta, pero igual seguir\nif (alerts.length === 0) {\n\n    return null;  // no envía nada si no hay alertas\n}\n\n// Enviar alertas si las hay\nconst subs = flow.get('suscritos') || [];\nif (subs.length === 0) return null;\n\nmsg.subscribers = subs;\nmsg.alertText = `Alerta de Stock:\\n\\n${alerts.join('\\n')}`;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 630,
+        "y": 760,
+        "wires": [
+            [
+                "b78a72cdf9fc2ae7"
+            ]
+        ]
+    },
+    {
+        "id": "b78a72cdf9fc2ae7",
+        "type": "split",
+        "z": "b49b1ea6e57133e1",
+        "name": "",
+        "splt": "\\n",
+        "spltType": "str",
+        "arraySplt": 1,
+        "arraySpltType": "len",
+        "stream": false,
+        "addname": "",
+        "property": "subscribers",
+        "x": 790,
+        "y": 760,
+        "wires": [
+            [
+                "d6666f1df58dba75"
+            ]
+        ]
+    },
+    {
+        "id": "d6666f1df58dba75",
+        "type": "function",
+        "z": "b49b1ea6e57133e1",
+        "name": "formato msg",
+        "func": "msg.payload = {\n    chatId: msg.subscribers,\n    content: msg.alertText,\n    type: \"message\"\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 990,
+        "y": 760,
+        "wires": [
+            [
+                "83650d03e3a56279"
+            ]
+        ]
+    }
+]
